@@ -10,7 +10,7 @@ relay helps Claude Code agents hand work to each other without stepping on each 
 ## Install
 
 ```bash
-claude plugin marketplace add sseries/relay-skills
+claude plugin marketplace add S-Series/relay-skills
 claude plugin install relay@relay --scope user
 ```
 

@@ -1,6 +1,6 @@
 {
   "name": "relay",
-  "owner": { "name": "sseries" },
+  "owner": { "name": "S-Series" },
   "metadata": { "description": "Claude Code handoff workflow skills" },
   "plugins": [
     {
