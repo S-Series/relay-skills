@@ -1,8 +1,3 @@
-<p align="center">
-  <img src="resources/relay.png" alt="Three animal agents working at one table" width="900">
-  <br><sub>Image generated with Astra 6.3.</sub>
-</p>
-
 <h1 align="center">relay</h1>
 
 <p align="center"><b>Hand work between AI agents without losing track of who did what.</b></p>
@@ -21,6 +16,11 @@
 relay is a small set of skills for repositories where more than one AI agent works. Each task gets its own file with an owner and a status. One shared log records who did what. A new session reads the `handoff/` folder first and skips the full-project scan.
 
 This is the **Gemini CLI** version.
+
+<p align="center">
+  <img src="resources/relay.png" alt="Three animal agents working at one table" width="900">
+  <br><sub>Image generated with Astra 6.3.</sub>
+</p>
 
 ## The three skills
 
