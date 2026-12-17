@@ -1,22 +1,99 @@
-# relay
+<p align="center">
+  <img src="resources/relay.png" alt="Three animal agents working at one table" width="900">
+</p>
 
-> **relay has one branch per agent.** You are on the `main` branch. Using a different agent? Switch branch: **Claude Code** (this branch) · [Codex](https://github.com/S-Series/relay-skills/tree/codex) · [Gemini CLI](https://github.com/S-Series/relay-skills/tree/gemini).
+<h1 align="center">relay</h1>
 
-[한국어 README](README.ko.md)
+<p align="center"><b>Hand work between AI agents without losing track of who did what.</b></p>
 
-relay helps AI agents hand work to each other without losing track of who did what. This is the Claude Code version, and it lives on `main`. It has three skills.
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.3.0-6f42c1" alt="version 0.3.0">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/S-Series/relay-skills?color=orange" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/for-Claude%20Code-d97757" alt="for Claude Code">
+  <a href="https://github.com/S-Series/relay-skills/stargazers"><img src="https://img.shields.io/github/stars/S-Series/relay-skills?style=social" alt="Stars"></a>
+</p>
 
-| Agent | Branch | Install |
-|---|---|---|
-| Claude Code | [`main`](https://github.com/S-Series/relay-skills/tree/main) | `claude plugin marketplace add S-Series/relay-skills` |
-| Codex | [`codex`](https://github.com/S-Series/relay-skills/tree/codex) | see that branch's README |
-| Gemini CLI | [`gemini`](https://github.com/S-Series/relay-skills/tree/gemini) | `gemini extensions install https://github.com/S-Series/relay-skills --ref gemini` |
+<p align="center"><b>English</b> · <a href="README.ko.md">한국어</a></p>
+
+<p align="center">relay has one branch per agent: <b>Claude Code</b> (this branch, <code>main</code>) · <a href="https://github.com/S-Series/relay-skills/tree/codex">Codex</a> (<code>codex</code>) · <a href="https://github.com/S-Series/relay-skills/tree/gemini">Gemini CLI</a> (<code>gemini</code>)</p>
+
+relay is a small set of skills for repositories where more than one AI agent works. Each task gets its own file with an owner and a status. One shared log records who did what. A new session reads the `handoff/` folder first and skips the full-project scan.
+
+This is the **Claude Code** version.
+
+## The three skills
 
 | Skill | What it does |
 |---|---|
 | `handoff` | Keeps one file per task in `handoff/`, plus a shared work log. Sets up the folder if it doesn't exist. |
 | `commit` | Splits your changes into local commits, marks each with the agent that made it, and records the commits in the task file and work log. It never pushes. |
 | `handoff-compress` | Moves old history out of long handoff files into archive files. Nothing is deleted. |
+
+## Before / after
+
+The situation: **Codex picks up work that Claude Code started yesterday.**
+
+<table>
+<tr>
+<th align="left" width="50%">Without relay</th>
+<th align="left" width="50%">With relay</th>
+</tr>
+<tr valign="top">
+<td>
+
+- Reads through the repository to guess what is done.
+- Can't tell whether a file is half-edited by another agent.
+- Commits whatever is in the working tree.
+- Notes live in the chat and vanish with the session.
+
+</td>
+<td>
+
+- Reads `current-state.md`, the end of `work-log.md`, and one task file.
+- Sees `owner` and `status`. `in-progress` under someone else means hands off.
+- Commits only its own files, tagged `Agent: codex`.
+- Done, Next, Blockers and "not verified" stay in the task file.
+
+</td>
+</tr>
+</table>
+
+Token savings haven't been benchmarked. What changes is the starting point: a few small files instead of a repository scan.
+
+### What it looks like
+
+A task file, `handoff/storm-gauge-bar.md` (example):
+
+```markdown
+---
+owner: claude
+status: review
+branch: main
+updated: 2026-12-17
+---
+
+# Storm gauge bar
+
+Show the storm gauge as a bar on the play screen.
+
+## Done
+
+- Added StormGaugeBar and wired it into the game scene (abc1234).
+
+## Next
+
+- [ ] Play-test the bar in the editor. Not verified yet.
+
+## Blockers
+
+- None
+```
+
+The matching row at the end of `handoff/work-log.md`:
+
+```md
+| 2026-12-17 | claude · game systems | [Storm gauge bar](storm-gauge-bar.md) | review | Bar added, not play-tested |
+```
 
 ## Install
 
@@ -25,7 +102,20 @@ claude plugin marketplace add S-Series/relay-skills
 claude plugin install relay@relay --scope user
 ```
 
-Add `--scope project` instead to install it for one repository only.
+Add `--scope project` instead to install it for one repository only. Restart Claude Code after installing.
+
+Skills are namespaced by the plugin: `/relay:handoff`, `/relay:commit`, `/relay:handoff-compress`.
+
+To update or remove:
+
+```bash
+claude plugin marketplace update relay
+claude plugin uninstall relay@relay
+```
+
+## Use
+
+When you start a task or stop for the day, run `/relay:handoff`. When you have changes to save, run `/relay:commit`. When a handoff file gets long, run `/relay:handoff-compress`.
 
 ## How the handoff folder works
 
@@ -38,40 +128,41 @@ handoff/
   <slug>.md         one file per task, like storm-gauge.md
 ```
 
-- A task is one file. Its front matter says who owns it (`owner`), how far it is (`status`), which branch it lives on and when it last changed.
+- A task is one file. Its front matter has the owner, the status, the branch and the last update date.
 - Status runs `todo`, `in-progress`, `review`, `done`. A task can be `blocked` along the way. Only the user's check and commit makes a task `done`.
-- Whenever a task starts, or its owner or status changes, the agent appends one row to `work-log.md`. Earlier rows are never edited. A wrong row gets a correction row after it.
+- When a task starts, or its owner or status changes, one row is appended to `work-log.md`. Earlier rows are never edited. A wrong row gets a correction row after it. If the log and a task file disagree, the task file wins.
 - File names carry no dates. The date lives in the front matter and the log, so a task keeps one file from start to finish.
 - When an agent stops, it fills in Done, Next and Blockers and marks what it didn't verify.
 
-## Working alone
-
-Run `/relay:handoff` when you start a task or stop for the day, and `/relay:commit` when you have changes to save. When a file gets long, `/relay:handoff-compress` moves the old history to an archive.
-
 ## Working with several agents
 
-Agents get in each other's way when two of them edit the same files, or when one commits what another is still working on. relay avoids that with a few rules.
+Agents get in each other's way when two of them edit the same files, or when one commits what another is still working on. relay keeps them apart with four rules.
 
 1. **A task has one owner.** An agent that sees another agent's `in-progress` task leaves its files and branch alone and asks the user.
 2. **Everyone reads the same place.** A new session reads `handoff/` first and doesn't scan the rest of the repository.
 3. **Parallel work uses worktrees.** Each worktree appends only its own log rows, and a merge keeps both sides.
-4. **Commits carry a name.** `/relay:commit` stages only the agent's own files and ends each commit message with `Agent: <name>`. Files that belong to someone else's task stay untouched, and the report names the owner.
+4. **Commits carry a name.** The `commit` skill stages only the agent's own files and ends each commit message with `Agent: <name>`. Files that belong to someone else's task stay untouched, and the report names the owner.
 
 To see who did what: `git log --grep='^Agent: codex' --oneline`, or read the `work-log.md` table.
 
-## Update or remove
+## Use with other agents
 
-```bash
-claude plugin marketplace update relay
-claude plugin uninstall relay@relay
-```
+Each agent has its own branch, because each one installs skills in its own way.
 
-## Good to know
+| Agent | Branch | Install |
+|---|---|---|
+| Claude Code | [`main`](https://github.com/S-Series/relay-skills/tree/main) | `claude plugin marketplace add S-Series/relay-skills` |
+| Codex | [`codex`](https://github.com/S-Series/relay-skills/tree/codex) | copy `skills/*` to `~/.agents/skills/` (see that branch) |
+| Gemini CLI | [`gemini`](https://github.com/S-Series/relay-skills/tree/gemini) | `gemini extensions install https://github.com/S-Series/relay-skills --ref gemini` |
 
-- `commit` never pushes. To enforce that, add a PreToolUse hook that blocks `git push`.
-- Task ownership is an instruction to the agents, not a file permission. A careless agent can still edit files it doesn't own, so check the commit report.
+Any other agent that reads a rules file can follow the same handoff rules. Paste the text of [`AGENTS.snippet.md`](https://github.com/S-Series/relay-skills/blob/codex/AGENTS.snippet.md) into its instructions. This has not been tried with other agents.
+
+## Notes
+
+- Task ownership is an instruction to the agents, not a file permission. A careless agent can still edit files it doesn't own, so read the commit report.
+- The `commit` skill never pushes. To enforce that, add a PreToolUse hook that blocks `git push`.
 - The skills are plain Markdown. Read them before you use them, and change anything that doesn't fit your team.
 
 ## License
 
-MIT. See LICENSE.
+MIT. See [LICENSE](LICENSE).
