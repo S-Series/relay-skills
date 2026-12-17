@@ -1,5 +1,6 @@
 <p align="center">
   <img src="resources/relay.png" alt="Three animal agents working at one table" width="900">
+  <br><sub>Image generated with Astra 6.3.</sub>
 </p>
 
 <h1 align="center">relay</h1>
