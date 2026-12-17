@@ -1,6 +1,6 @@
 {
   "name": "relay",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Handoff files and agent-aware local commits for Claude Code, with path boundaries for multi-agent work.",
   "author": { "name": "S-Series" },
   "license": "MIT",

@@ -44,6 +44,7 @@ If you need a change outside your paths, don't make it. Write it under "Requests
 3. Write your file from the template below. In multi-agent mode, touch only your own file.
 4. Tell the user the path and summarize it in three lines.
 5. Don't commit. Suggest `/relay:commit`, which commits handoff files separately from code.
+6. If the file has grown past about 150 lines, suggest `/relay:condense`.
 
 ## plan.md template (multi-agent, lead only)
 

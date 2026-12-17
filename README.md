@@ -1,11 +1,12 @@
 # relay
 
-relay helps Claude Code agents hand work to each other without stepping on each other's files. It has two skills.
+relay helps Claude Code agents hand work to each other without stepping on each other's files. It has three skills.
 
 | Skill | What it does |
 |---|---|
 | `handoff` | Writes a handoff file so the next session can pick up where you stopped. With several agents, it also sets each agent's role and path boundaries. |
 | `commit` | Splits your changes into local commits, keeps handoff files in their own commit, and marks every commit with the agent that made it. It never pushes. |
+| `condense` | Shrinks a handoff file that keeps growing. Old history moves to an archive file, and the live file keeps only what is true now and what is still open. |
 
 ## Install
 
@@ -18,7 +19,7 @@ Add `--scope project` instead to install it for one repository only.
 
 ## Working alone
 
-Run `/relay:commit` when you have changes to save, and `/relay:handoff` when you stop for the day. You get one handoff file per topic in `handoff/`, and your commits stay small and separate.
+Run `/relay:commit` when you have changes to save, and `/relay:handoff` when you stop for the day. When a handoff file gets long, `/relay:condense` moves the old history to an archive. You get one handoff file per topic in `handoff/`, and your commits stay small and separate.
 
 ## Working with several agents
 
