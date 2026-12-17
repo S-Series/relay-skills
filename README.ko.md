@@ -1,5 +1,6 @@
 <p align="center">
   <img src="resources/relay.png" alt="한 탁자에서 함께 일하는 세 마리 에이전트" width="900">
+  <br><sub>이미지는 Astra 6.3으로 생성했습니다.</sub>
 </p>
 
 <h1 align="center">relay</h1>
