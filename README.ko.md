@@ -1,6 +1,6 @@
 # relay (Gemini CLI)
 
-> **relay는 에이전트마다 브랜치가 하나씩 있습니다.** 지금 `gemini` 브랜치를 보고 있습니다. 다른 에이전트를 쓴다면 브랜치를 바꿔 주세요: [Claude Code](https://github.com/S-Series/relay-skills/blob/claude/README.ko.md) · [Codex](https://github.com/S-Series/relay-skills/blob/codex/README.ko.md) · **Gemini CLI** (현재 브랜치).
+> **relay는 에이전트마다 브랜치가 하나씩 있습니다.** 지금 `gemini` 브랜치를 보고 있습니다. 다른 에이전트를 쓴다면 브랜치를 바꿔 주세요: [Claude Code](https://github.com/S-Series/relay-skills/blob/main/README.ko.md) · [Codex](https://github.com/S-Series/relay-skills/blob/codex/README.ko.md) · **Gemini CLI** (현재 브랜치).
 
 [English README](README.md)
 
