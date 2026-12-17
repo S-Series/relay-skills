@@ -1,9 +1,9 @@
 ---
-name: condense
-description: Shrink a handoff file that has grown too long. Moves old history to an archive file and keeps the live file short and current. Use when the user says condense, compress, shorten or clean up a handoff, or when a handoff file is long and mostly old log entries.
+name: handoff-compress
+description: Shrink a handoff file that has grown too long. Moves old history to an archive file (nothing is deleted) and keeps the live file short and current. Use when the user says compress, condense, shorten or clean up a handoff, or when a handoff file is long and mostly old log entries.
 ---
 
-# condense
+# handoff-compress
 
 Handoff files only grow. Every session adds a Done item and a Log line, and after a few weeks the next agent has to read pages of history to find the three things that matter. This skill cuts the live file back to what is true now and moves the rest to an archive, so nothing is lost.
 
@@ -16,12 +16,12 @@ Handoff files only grow. Every session adds a Done item and a Log line, and afte
 - Don't add new facts. This is a cleanup, not a rewrite of what happened.
 - Don't change code, and don't commit. Suggest `/relay:commit` when you finish.
 
-## Whose file can you condense
+## Whose file can you compress
 
 - **Solo:** the topic's handoff file.
 - **Multi-agent:** only your own `<agent>.md`. Condense `plan.md` only if you are the lead. If another agent's file is the long one, tell the user and let that agent do it.
 
-## When to condense
+## When to compress
 
 Condense when the file passes about 150 lines, or the Log has more than ten entries, or the user asks. If the file is already short, say so and stop.
 
