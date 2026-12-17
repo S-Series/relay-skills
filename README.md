@@ -1,14 +1,14 @@
 # relay
 
-> **relay has one branch per agent.** You are on the `claude` branch. Using a different agent? Switch branch: **Claude Code** (this branch) · [Codex](https://github.com/S-Series/relay-skills/tree/codex) · [Gemini CLI](https://github.com/S-Series/relay-skills/tree/gemini).
+> **relay has one branch per agent.** You are on the `main` branch. Using a different agent? Switch branch: **Claude Code** (this branch) · [Codex](https://github.com/S-Series/relay-skills/tree/codex) · [Gemini CLI](https://github.com/S-Series/relay-skills/tree/gemini).
 
 [한국어 README](README.ko.md)
 
-relay helps AI agents hand work to each other without losing track of who did what. This is the Claude Code version. It lives on the `claude` branch, and `main` is the same. It has three skills.
+relay helps AI agents hand work to each other without losing track of who did what. This is the Claude Code version, and it lives on `main`. It has three skills.
 
 | Agent | Branch | Install |
 |---|---|---|
-| Claude Code | [`claude`](https://github.com/S-Series/relay-skills/tree/claude) (same as `main`) | `claude plugin marketplace add S-Series/relay-skills` |
+| Claude Code | [`main`](https://github.com/S-Series/relay-skills/tree/main) | `claude plugin marketplace add S-Series/relay-skills` |
 | Codex | [`codex`](https://github.com/S-Series/relay-skills/tree/codex) | see that branch's README |
 | Gemini CLI | [`gemini`](https://github.com/S-Series/relay-skills/tree/gemini) | `gemini extensions install https://github.com/S-Series/relay-skills --ref gemini` |
 

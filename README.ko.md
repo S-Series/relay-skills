@@ -1,10 +1,10 @@
 # relay
 
-> **relay는 에이전트마다 브랜치가 하나씩 있습니다.** 지금 `claude` 브랜치를 보고 있습니다. 다른 에이전트를 쓴다면 브랜치를 바꿔 주세요: **Claude Code** (현재 브랜치) · [Codex](https://github.com/S-Series/relay-skills/blob/codex/README.ko.md) · [Gemini CLI](https://github.com/S-Series/relay-skills/blob/gemini/README.ko.md).
+> **relay는 에이전트마다 브랜치가 하나씩 있습니다.** 지금 `main` 브랜치를 보고 있습니다. 다른 에이전트를 쓴다면 브랜치를 바꿔 주세요: **Claude Code** (현재 브랜치) · [Codex](https://github.com/S-Series/relay-skills/blob/codex/README.ko.md) · [Gemini CLI](https://github.com/S-Series/relay-skills/blob/gemini/README.ko.md).
 
 [English README](README.md)
 
-relay는 여러 AI 에이전트가 누가 무엇을 했는지 놓치지 않고 서로에게 작업을 넘기도록 돕습니다. 이 문서는 Claude Code 버전이며 `claude` 브랜치에 있습니다. `main`도 같은 내용입니다.
+relay는 여러 AI 에이전트가 누가 무엇을 했는지 놓치지 않고 서로에게 작업을 넘기도록 돕습니다. 이 문서는 Claude Code 버전이며 `main` 브랜치에 있습니다.
 
 | 스킬 | 하는 일 |
 |---|---|
