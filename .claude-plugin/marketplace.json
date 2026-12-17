@@ -1,0 +1,15 @@
+{
+  "name": "relay",
+  "owner": { "name": "sseries" },
+  "metadata": { "description": "Claude Code handoff workflow skills" },
+  "plugins": [
+    {
+      "name": "relay",
+      "source": "./plugins/relay",
+      "description": "Handoff files and agent-aware local commits for Claude Code, with path boundaries for multi-agent work.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": ["git", "commit", "handoff", "workflow"]
+    }
+  ]
+}
