@@ -1,6 +1,6 @@
 # relay (Codex)
 
-> **relay has one branch per agent.** You are on the `codex` branch. Using a different agent? Switch branch: [Claude Code](https://github.com/S-Series/relay-skills/tree/claude) · **Codex** (this branch) · [Gemini CLI](https://github.com/S-Series/relay-skills/tree/gemini).
+> **relay has one branch per agent.** You are on the `codex` branch. Using a different agent? Switch branch: [Claude Code](https://github.com/S-Series/relay-skills/tree/main) · **Codex** (this branch) · [Gemini CLI](https://github.com/S-Series/relay-skills/tree/gemini).
 
 [한국어 README](README.ko.md)
 
