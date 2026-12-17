@@ -1,6 +1,6 @@
-# relay
+# relay (Gemini CLI)
 
-relay helps Claude Code agents hand work to each other without losing track of who did what. It has three skills.
+relay helps several AI agents work in one repository without losing track of who did what. This branch is the Gemini CLI version. The other agents have their own branches: [`claude`](https://github.com/S-Series/relay-skills/tree/claude) and [`codex`](https://github.com/S-Series/relay-skills/tree/codex).
 
 | Skill | What it does |
 |---|---|
@@ -10,12 +10,25 @@ relay helps Claude Code agents hand work to each other without losing track of w
 
 ## Install
 
+relay is a Gemini CLI extension. Install it from this branch:
+
 ```bash
-claude plugin marketplace add S-Series/relay-skills
-claude plugin install relay@relay --scope user
+gemini extensions install https://github.com/S-Series/relay-skills --ref gemini
 ```
 
-Add `--scope project` instead to install it for one repository only.
+Restart Gemini CLI, then check that the skills loaded:
+
+```
+/skills list
+```
+
+If they don't appear, run `/skills reload` and list them again.
+
+## Use
+
+Ask Gemini by name, for example "use the handoff skill to start a task called storm-gauge", "use the commit skill", or "use the handoff-compress skill".
+
+For rules that apply to every session without loading a skill, add a short Handoff section to your repository's `GEMINI.md`. The `codex` branch has a ready-made one in `AGENTS.snippet.md`; the text works for any agent.
 
 ## How the handoff folder works
 
@@ -28,39 +41,13 @@ handoff/
   <slug>.md         one file per task, like storm-gauge.md
 ```
 
-- A task is one file. Its front matter says who owns it (`owner`), how far it is (`status`), which branch it lives on and when it last changed.
-- Status runs `todo`, `in-progress`, `review`, `done`. A task can be `blocked` along the way. Only the user's check and commit makes a task `done`.
-- Whenever a task starts, or its owner or status changes, the agent appends one row to `work-log.md`. Earlier rows are never edited. A wrong row gets a correction row after it.
-- File names carry no dates. The date lives in the front matter and the log, so a task keeps one file from start to finish.
-- When an agent stops, it fills in Done, Next and Blockers and marks what it didn't verify.
-
-## Working alone
-
-Run `/relay:handoff` when you start a task or stop for the day, and `/relay:commit` when you have changes to save. When a file gets long, `/relay:handoff-compress` moves the old history to an archive.
-
-## Working with several agents
-
-Agents get in each other's way when two of them edit the same files, or when one commits what another is still working on. relay avoids that with a few rules.
-
-1. **A task has one owner.** An agent that sees another agent's `in-progress` task leaves its files and branch alone and asks the user.
-2. **Everyone reads the same place.** A new session reads `handoff/` first and doesn't scan the rest of the repository.
-3. **Parallel work uses worktrees.** Each worktree appends only its own log rows, and a merge keeps both sides.
-4. **Commits carry a name.** `/relay:commit` stages only the agent's own files and ends each commit message with `Agent: <name>`. Files that belong to someone else's task stay untouched, and the report names the owner.
-
-To see who did what: `git log --grep='^Agent: codex' --oneline`, or read the `work-log.md` table.
-
-## Update or remove
-
-```bash
-claude plugin marketplace update relay
-claude plugin uninstall relay@relay
-```
+A task is one file with an owner, a status, a branch and a date. Whenever a task starts or its owner or status changes, one row is appended to `work-log.md`. Earlier rows are never edited. Only the user's check and commit makes a task `done`. The full rules are in the `handoff` skill.
 
 ## Good to know
 
-- `commit` never pushes. To enforce that, add a PreToolUse hook that blocks `git push`.
-- Task ownership is an instruction to the agents, not a file permission. A careless agent can still edit files it doesn't own, so check the commit report.
-- The skills are plain Markdown. Read them before you use them, and change anything that doesn't fit your team.
+- Task ownership is an instruction to the agents, not a file permission. Check the commit report.
+- The skills are plain Markdown. Read them before you use them.
+- This branch was written from the Claude Code version and has not been run in Gemini CLI yet. Report problems as issues.
 
 ## License
 

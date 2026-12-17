@@ -1,0 +1,5 @@
+{
+  "name": "relay",
+  "version": "0.3.0",
+  "description": "Per-task handoff files, an append-only work log, and agent-aware local commits for several AI agents sharing one repository."
+}

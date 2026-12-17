@@ -53,7 +53,7 @@ The role after the dot tells apart two conversations of the same agent, for exam
 3. **Existing task:** open its file. Update the front matter (`owner`, `status`, `updated`), add to Done, Next and Blockers, then append a log row if the owner or status changed or you are starting work.
 4. Refresh `current-state.md` only if something it says is no longer true (verification state, rules to keep, what is in review).
 5. Tell the user which files you changed and summarize in three lines.
-6. Don't commit. Suggest `/relay:commit`. If `work-log.md` is getting long or a task file has grown past about 150 lines, suggest `/relay:handoff-compress`.
+6. Don't commit. Suggest the `commit` skill. If `work-log.md` is getting long or a task file has grown past about 150 lines, suggest the `handoff-compress` skill.
 
 ## Templates
 
