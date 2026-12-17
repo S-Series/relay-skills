@@ -1,8 +1,3 @@
-<p align="center">
-  <img src="resources/relay.png" alt="한 탁자에서 함께 일하는 세 마리 에이전트" width="900">
-  <br><sub>이미지는 Astra 6.3으로 생성했습니다.</sub>
-</p>
-
 <h1 align="center">relay</h1>
 
 <p align="center"><b>AI 에이전트끼리 누가 무엇을 했는지 놓치지 않고 작업을 넘깁니다.</b></p>
@@ -21,6 +16,11 @@
 relay는 AI 에이전트가 둘 이상 일하는 저장소를 위한 작은 스킬 모음입니다. 작업마다 담당자와 상태가 적힌 파일이 하나씩 생기고, 누가 무엇을 했는지는 공용 기록 하나에 남습니다. 새 세션은 `handoff/` 폴더를 먼저 읽고 프로젝트 전체를 훑지 않습니다.
 
 이 문서는 **Claude Code** 버전입니다.
+
+<p align="center">
+  <img src="resources/relay.png" alt="한 탁자에서 함께 일하는 세 마리 에이전트" width="900">
+  <br><sub>이미지는 Astra 6.3으로 생성했습니다.</sub>
+</p>
 
 ## 스킬 세 가지
 
