@@ -6,8 +6,8 @@
     {
       "name": "relay",
       "source": "./plugins/relay",
-      "description": "Handoff files and agent-aware local commits for Claude Code, with path boundaries for multi-agent work.",
-      "version": "0.2.0",
+      "description": "Per-task handoff files, an append-only work log, and agent-aware local commits for Claude Code.",
+      "version": "0.3.0",
       "license": "MIT",
       "keywords": ["git", "commit", "handoff", "workflow"]
     }

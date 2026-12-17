@@ -1,12 +1,12 @@
 # relay
 
-relay helps Claude Code agents hand work to each other without stepping on each other's files. It has three skills.
+relay helps Claude Code agents hand work to each other without losing track of who did what. It has three skills.
 
 | Skill | What it does |
 |---|---|
-| `handoff` | Writes a handoff file so the next session can pick up where you stopped. With several agents, it also sets each agent's role and path boundaries. |
-| `commit` | Splits your changes into local commits, keeps handoff files in their own commit, and marks every commit with the agent that made it. It never pushes. |
-| `handoff-compress` | Shrinks a handoff file that keeps growing. Old history moves to an archive file, and the live file keeps only what is true now and what is still open. |
+| `handoff` | Keeps one file per task in `handoff/`, plus a shared work log. Sets up the folder if it doesn't exist. |
+| `commit` | Splits your changes into local commits, marks each with the agent that made it, and records the commits in the task file and work log. It never pushes. |
+| `handoff-compress` | Moves old history out of long handoff files into archive files. Nothing is deleted. |
 
 ## Install
 
@@ -17,24 +17,37 @@ claude plugin install relay@relay --scope user
 
 Add `--scope project` instead to install it for one repository only.
 
+## How the handoff folder works
+
+```
+handoff/
+  README.md         how to use the folder
+  _TEMPLATE.md      copy this for a new task
+  current-state.md  summary a new session reads first
+  work-log.md       append-only table of who did what
+  <slug>.md         one file per task, like storm-gauge.md
+```
+
+- A task is one file. Its front matter says who owns it (`owner`), how far it is (`status`), which branch it lives on and when it last changed.
+- Status runs `todo`, `in-progress`, `review`, `done`. A task can be `blocked` along the way. Only the user's check and commit makes a task `done`.
+- Whenever a task starts, or its owner or status changes, the agent appends one row to `work-log.md`. Earlier rows are never edited. A wrong row gets a correction row after it.
+- File names carry no dates. The date lives in the front matter and the log, so a task keeps one file from start to finish.
+- When an agent stops, it fills in Done, Next and Blockers and marks what it didn't verify.
+
 ## Working alone
 
-Run `/relay:commit` when you have changes to save, and `/relay:handoff` when you stop for the day. When a handoff file gets long, `/relay:handoff-compress` moves the old history to an archive. You get one handoff file per topic in `handoff/`, and your commits stay small and separate.
+Run `/relay:handoff` when you start a task or stop for the day, and `/relay:commit` when you have changes to save. When a file gets long, `/relay:handoff-compress` moves the old history to an archive.
 
 ## Working with several agents
 
-Agents get in each other's way when two of them edit the same file or commit each other's changes. relay avoids that with three rules.
+Agents get in each other's way when two of them edit the same files, or when one commits what another is still working on. relay avoids that with a few rules.
 
-1. **One plan, written by the lead.** `handoff/<topic>/plan.md` lists each agent, its role, the paths it owns, the paths it may only read, and the paths nobody touches. Every path has one owner.
-2. **One file per agent.** Each agent writes only `handoff/<topic>/<agent>.md`. Nobody edits anyone else's file, so there are no merge conflicts in the handoff itself.
-3. **Commits carry a name.** `/relay:commit` stages only files inside the agent's own paths and ends each commit message with `Agent: <name>`. Files that belong to someone else stay untouched, and the report names their owner.
+1. **A task has one owner.** An agent that sees another agent's `in-progress` task leaves its files and branch alone and asks the user.
+2. **Everyone reads the same place.** A new session reads `handoff/` first and doesn't scan the rest of the repository.
+3. **Parallel work uses worktrees.** Each worktree appends only its own log rows, and a merge keeps both sides.
+4. **Commits carry a name.** `/relay:commit` stages only the agent's own files and ends each commit message with `Agent: <name>`. Files that belong to someone else's task stay untouched, and the report names the owner.
 
-A typical run:
-
-1. The lead writes `plan.md` with `/relay:handoff`.
-2. Each agent does its part and commits with `/relay:commit`.
-3. If an agent needs a change in someone else's paths, it writes the request in its own file instead of making the change.
-4. Anyone can see who did what with `git log --grep='^Agent: backend'`, or by reading the Done section of each agent's file.
+To see who did what: `git log --grep='^Agent: codex' --oneline`, or read the `work-log.md` table.
 
 ## Update or remove
 
@@ -46,7 +59,7 @@ claude plugin uninstall relay@relay
 ## Good to know
 
 - `commit` never pushes. To enforce that, add a PreToolUse hook that blocks `git push`.
-- Path boundaries are instructions to the agents, not file permissions. A careless agent can still edit a file it doesn't own, so check the report.
+- Task ownership is an instruction to the agents, not a file permission. A careless agent can still edit files it doesn't own, so check the commit report.
 - The skills are plain Markdown. Read them before you use them, and change anything that doesn't fit your team.
 
 ## License
