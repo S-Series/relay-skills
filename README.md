@@ -1,6 +1,8 @@
 # relay
 
-relay helps AI agents hand work to each other without losing track of who did what. This is the Claude Code version, on the `main` and `claude` branches. It has three skills.
+> **relay has one branch per agent.** You are on the `claude` branch. Using a different agent? Switch branch: **Claude Code** (this branch) · [Codex](https://github.com/S-Series/relay-skills/tree/codex) · [Gemini CLI](https://github.com/S-Series/relay-skills/tree/gemini).
+
+relay helps AI agents hand work to each other without losing track of who did what. This is the Claude Code version. It lives on the `claude` branch, and `main` is the same. It has three skills.
 
 | Agent | Branch | Install |
 |---|---|---|
