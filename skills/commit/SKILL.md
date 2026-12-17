@@ -42,7 +42,7 @@ Use the agent name the user gave you or the `owner` in your task file. If nobody
 9. Commit the handoff changes on their own: `docs(handoff): <slug> after <short hash>`, with the same `Agent:` trailer.
 10. Don't push.
 
-If there is no `handoff/` folder, skip steps 3, 8 and 9, and suggest `/relay:handoff` in the report.
+If there is no `handoff/` folder, skip steps 3, 8 and 9, and suggest the `handoff` skill in the report.
 
 ## Report
 

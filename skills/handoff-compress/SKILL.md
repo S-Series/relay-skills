@@ -16,7 +16,7 @@ Handoff files only grow. Every session adds Done items and log rows, and after a
 - Keep every commit hash and file path you move, so the archive stays searchable.
 - Don't add new facts. This is cleanup, not a rewrite of what happened.
 - Don't compress a task another agent holds as `in-progress`. Tell the user instead.
-- Don't change code, and don't commit. Suggest `/relay:commit` when you finish.
+- Don't change code, and don't commit. Suggest the `commit` skill when you finish.
 
 ## When to compress
 
@@ -47,7 +47,7 @@ If it lists tasks that are now `done`, drop them from the "In review" table. Kee
 - Size before and after (lines) for each file
 - What moved to which archive file
 - Lines you corrected or dropped because they were out of date
-- A suggestion to run `/relay:commit`. Archive files and live files go in the same `docs(handoff)` commit.
+- A suggestion to run the `commit` skill. Archive files and live files go in the same `docs(handoff)` commit.
 
 ## Example
 
