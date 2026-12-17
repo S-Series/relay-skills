@@ -1,6 +1,8 @@
 # relay (Codex)
 
-relay helps several AI agents work in one repository without losing track of who did what. This branch is the Codex version. The other agents have their own branches: [`claude`](https://github.com/S-Series/relay-skills/tree/claude) and [`gemini`](https://github.com/S-Series/relay-skills/tree/gemini).
+> **relay has one branch per agent.** You are on the `codex` branch. Using a different agent? Switch branch: [Claude Code](https://github.com/S-Series/relay-skills/tree/claude) · **Codex** (this branch) · [Gemini CLI](https://github.com/S-Series/relay-skills/tree/gemini).
+
+relay helps several AI agents work in one repository without losing track of who did what. This branch is the Codex version.
 
 | Skill | What it does |
 |---|---|
