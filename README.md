@@ -3,7 +3,7 @@
 <p align="center"><b>Hand work between AI agents without losing track of who did what.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.0-6f42c1" alt="version 0.3.0">
+  <img src="https://img.shields.io/badge/version-0.4.0-6f42c1" alt="version 0.4.0">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/S-Series/relay-skills?color=orange" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/for-Claude%20Code-d97757" alt="for Claude Code">
   <a href="https://github.com/S-Series/relay-skills/stargazers"><img src="https://img.shields.io/github/stars/S-Series/relay-skills?style=social" alt="Stars"></a>
@@ -22,13 +22,15 @@ This is the **Claude Code** version.
   <br><sub>Image generated with Astra 6.3.</sub>
 </p>
 
-## The three skills
+## The five skills
 
 | Skill | What it does |
 |---|---|
-| `handoff` | Keeps one file per task in `handoff/`, plus a shared work log. Sets up the folder if it doesn't exist. |
+| `handoff` | Keeps one file per task in `handoff/`, plus a shared work log. An agent claims a task and its files when it starts and releases them when it finishes. |
 | `commit` | Splits your changes into local commits, marks each with the agent that made it, and records the commits in the task file and work log. It never pushes. |
-| `handoff-compress` | Moves old history out of long handoff files into archive files. Nothing is deleted. |
+| `handoff-compress` | Moves finished tasks and their log rows into `handoff/archive/`, which agents don't read. Nothing is deleted. |
+| `hook-enable` | Turns the hooks on: a short digest at session start, a check before edits, automatic release at session end. |
+| `hook-disable` | Turns them off. Nothing runs and nothing is read. |
 
 ## Before / after
 
@@ -105,7 +107,7 @@ claude plugin install relay@relay --scope user
 
 Add `--scope project` instead to install it for one repository only. Restart Claude Code after installing.
 
-Skills are namespaced by the plugin: `/relay:handoff`, `/relay:commit`, `/relay:handoff-compress`.
+Skills are namespaced by the plugin: `/relay:handoff`, `/relay:commit`, `/relay:handoff-compress`, `/relay:hook-enable`, `/relay:hook-disable`.
 
 To update or remove:
 
@@ -116,7 +118,7 @@ claude plugin uninstall relay@relay
 
 ## Use
 
-When you start a task or stop for the day, run `/relay:handoff`. When you have changes to save, run `/relay:commit`. When a handoff file gets long, run `/relay:handoff-compress`.
+When you start a task or stop for the day, run `/relay:handoff`. When you have changes to save, run `/relay:commit`. When `work-log.md` gets long, run `/relay:handoff-compress`. To have agents coordinate by themselves, run `/relay:hook-enable`.
 
 ## How the handoff folder works
 
@@ -146,6 +148,25 @@ Agents get in each other's way when two of them edit the same files, or when one
 
 To see who did what: `git log --grep='^Agent: codex' --oneline`, or read the `work-log.md` table.
 
+## Hooks (optional, Claude Code only)
+
+Turn them on with `/relay:hook-enable` and off with `/relay:hook-disable`. They are off until you do. While they are off, nothing runs and nothing is read.
+
+While they are on:
+
+| When | What happens | Cost |
+|---|---|---|
+| Session start | A short digest of open work is added: who holds which task, which files, and the newest log rows. | One block, about 300 to 700 characters. |
+| Before an edit | If another agent holds that file, you are asked to confirm. If you hold no task yet, you get a one-line reminder, once per session. | Nothing in the normal case. |
+| After an edit | The file is added to your task's list of touched files. | Nothing. |
+| Session end | Your claim is released. If you edited files and logged nothing, one automatic row is added to `work-log.md`. | Nothing. |
+
+Claims are stored in the repository's git folder (`.git/relay/`), so every worktree sees them and `git status` stays clean. A claim with no activity for six hours is shown as stale.
+
+**What it saves.** Measured on a real project's `handoff/` folder (58 files, 264,467 characters, 110 log rows): the digest is 327 characters with no open claims and 671 with three. Reading the whole folder is 264,467. The digest also tells the agent not to read `archive/`, so finished work costs nothing. Counts are characters; tokens depend on language.
+
+**What it costs.** Each hook starts a process. On Windows with Git Bash the edit hooks take about 100 ms each and the session-start digest about 1.2 s once. The digest is added to every new, resumed, cleared or compacted session, so on a small repository with one agent it can cost more than it saves. Turn the hooks off there.
+
 ## Use with other agents
 
 Each agent has its own branch, because each one installs skills in its own way.
@@ -160,7 +181,7 @@ Any other agent that reads a rules file can follow the same handoff rules. Paste
 
 ## Notes
 
-- Task ownership is an instruction to the agents, not a file permission. A careless agent can still edit files it doesn't own, so read the commit report.
+- Task ownership is an advisory check, not a file permission. With the hooks on, an edit to a held file asks you first, and you can approve it. Without them it is only an instruction to the agents. Read the commit report.
 - The `commit` skill never pushes. To enforce that, add a PreToolUse hook that blocks `git push`.
 - The skills are plain Markdown. Read them before you use them, and change anything that doesn't fit your team.
 

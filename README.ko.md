@@ -3,7 +3,7 @@
 <p align="center"><b>AI 에이전트끼리 누가 무엇을 했는지 놓치지 않고 작업을 넘깁니다.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.0-6f42c1" alt="version 0.3.0">
+  <img src="https://img.shields.io/badge/version-0.4.0-6f42c1" alt="version 0.4.0">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/S-Series/relay-skills?color=orange" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/for-Claude%20Code-d97757" alt="for Claude Code">
   <a href="https://github.com/S-Series/relay-skills/stargazers"><img src="https://img.shields.io/github/stars/S-Series/relay-skills?style=social" alt="Stars"></a>
@@ -22,13 +22,15 @@ relay는 AI 에이전트가 둘 이상 일하는 저장소를 위한 작은 스�
   <br><sub>이미지는 Astra 6.3으로 생성했습니다.</sub>
 </p>
 
-## 스킬 세 가지
+## 스킬 다섯 가지
 
 | 스킬 | 하는 일 |
 |---|---|
-| `handoff` | 작업마다 파일 하나를 `handoff/`에 두고, 공용 작업 기록을 함께 남깁니다. 폴더가 없으면 만들어 줍니다. |
+| `handoff` | 작업마다 파일 하나를 `handoff/`에 두고, 공용 작업 기록을 함께 남깁니다. 에이전트는 시작할 때 작업과 파일을 잡고, 끝나면 풉니다. |
 | `commit` | 변경을 로컬 커밋으로 나누고, 커밋마다 만든 에이전트를 표시하고, 커밋 내용을 작업 파일과 작업 기록에 남깁니다. push는 하지 않습니다. |
-| `handoff-compress` | 길어진 handoff 파일의 오래된 기록을 보관 파일로 옮깁니다. 지우는 내용은 없습니다. |
+| `handoff-compress` | 끝난 작업과 그 기록을 에이전트가 읽지 않는 `handoff/archive/`로 옮깁니다. 지우는 내용은 없습니다. |
+| `hook-enable` | hook을 켭니다. 세션 시작 요약, 편집 전 확인, 세션 종료 때 자동 해제가 켜집니다. |
+| `hook-disable` | hook을 끕니다. 아무것도 실행되거나 읽히지 않습니다. |
 
 ## Before / after
 
@@ -105,7 +107,7 @@ claude plugin install relay@relay --scope user
 
 한 저장소에만 설치하려면 `--scope project`를 쓰세요. 설치한 뒤에는 Claude Code를 다시 시작합니다.
 
-스킬 이름 앞에는 플러그인 이름이 붙습니다: `/relay:handoff`, `/relay:commit`, `/relay:handoff-compress`.
+스킬 이름 앞에는 플러그인 이름이 붙습니다: `/relay:handoff`, `/relay:commit`, `/relay:handoff-compress`, `/relay:hook-enable`, `/relay:hook-disable`.
 
 업데이트와 삭제:
 
@@ -116,7 +118,7 @@ claude plugin uninstall relay@relay
 
 ## 사용
 
-작업을 시작하거나 하루를 마칠 때 `/relay:handoff`를, 저장할 변경이 있을 때 `/relay:commit`을 실행합니다. handoff 파일이 길어지면 `/relay:handoff-compress`를 실행합니다.
+작업을 시작하거나 하루를 마칠 때 `/relay:handoff`를, 저장할 변경이 있을 때 `/relay:commit`을 실행합니다. 작업 기록이 길어지면 `/relay:handoff-compress`를, 에이전트끼리 알아서 조율하게 하려면 `/relay:hook-enable`을 실행합니다.
 
 ## handoff 폴더는 이렇게 동작합니다
 
@@ -146,6 +148,25 @@ handoff/
 
 누가 무엇을 했는지는 `git log --grep='^Agent: codex' --oneline`이나 `work-log.md` 표로 확인합니다.
 
+## Hook (선택, Claude Code 전용)
+
+`/relay:hook-enable`로 켜고 `/relay:hook-disable`로 끕니다. 켜기 전에는 꺼져 있고, 꺼져 있으면 아무것도 실행되거나 읽히지 않습니다.
+
+켜져 있는 동안:
+
+| 시점 | 하는 일 | 비용 |
+|---|---|---|
+| 세션 시작 | 진행 중인 작업 요약이 추가됩니다. 누가 어떤 작업과 파일을 잡고 있는지, 새로 생긴 기록 몇 줄입니다. | 300~700자 한 덩어리 |
+| 편집 전 | 다른 에이전트가 잡은 파일이면 사용자에게 확인을 묻습니다. 아직 작업을 잡지 않았다면 세션당 한 번 한 줄로 알려 줍니다. | 평소에는 0 |
+| 편집 후 | 편집한 파일이 내 작업의 수정 파일 목록에 추가됩니다. | 0 |
+| 세션 종료 | 내 점유가 풀립니다. 파일을 고쳤는데 기록을 남기지 않았다면 `work-log.md`에 자동으로 한 줄이 추가됩니다. | 0 |
+
+점유 정보는 저장소의 git 폴더(`.git/relay/`)에 저장되므로 모든 worktree가 함께 보고, `git status`는 깨끗하게 유지됩니다. 6시간 동안 활동이 없는 점유는 오래된 것으로 표시됩니다.
+
+**아끼는 양.** 실제 프로젝트의 `handoff/` 폴더(파일 58개, 264,467자, 기록 110행)로 측정했습니다. 점유가 없을 때 요약은 327자, 세 개일 때 671자입니다. 폴더 전체를 읽으면 264,467자입니다. 요약은 `archive/`를 읽지 말라고 알려 주므로 끝난 작업은 비용이 들지 않습니다. 글자 수 기준이며 토큰 수는 언어에 따라 다릅니다.
+
+**드는 비용.** hook마다 프로세스가 하나 뜹니다. Windows의 Git Bash에서 편집 hook은 약 100ms, 세션 시작 요약은 한 번에 약 1.2초입니다. 요약은 새 세션, 재개, clear, compact 때마다 들어가므로, 에이전트 하나가 쓰는 작은 저장소에서는 아끼는 것보다 더 들 수 있습니다. 그런 곳에서는 끄세요.
+
 ## 다른 에이전트와 함께 쓰기
 
 에이전트마다 스킬을 설치하는 방식이 달라서 브랜치를 따로 두었습니다.
@@ -160,7 +181,7 @@ handoff/
 
 ## 알아 둘 점
 
-- 작업 담당자 규칙은 에이전트에게 주는 지침이지 파일 권한이 아닙니다. 지침을 어긴 에이전트가 남의 파일을 고칠 수 있으니 커밋 리포트를 확인하세요.
+- 작업 담당자 규칙은 권고일 뿐 파일 권한이 아닙니다. hook을 켜면 점유된 파일을 고치려 할 때 먼저 확인을 묻고, 사용자가 허용할 수 있습니다. 끄면 에이전트에게 주는 지침일 뿐이니 커밋 리포트를 확인하세요.
 - `commit` 스킬은 push하지 않습니다. 확실히 막으려면 `git push`를 차단하는 PreToolUse hook을 추가하세요.
 - 스킬은 평범한 Markdown 파일입니다. 쓰기 전에 읽어 보고, 맞지 않는 부분은 고치세요.
 
