@@ -11,6 +11,8 @@ Agents (Claude, Codex, Gemini, others) share one repository. `handoff/` is where
 RELAY="$(ls -d ~/.claude/plugins/cache/relay/relay/*/scripts/relay.sh | sort -V | tail -n1)"
 bash "$RELAY" help
 ```
+Shell variables may not survive from one command to the next. If `$RELAY` comes up empty, resolve the path once and write it out in full, or use the path the `[relay]` digest printed.
+
 
 (The `[relay]` digest that the hooks add at session start also prints the script path.)
 

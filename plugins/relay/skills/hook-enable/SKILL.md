@@ -25,6 +25,8 @@ The on/off switch is stored in the repository's git folder (`.git/relay/enabled`
    RELAY="$(ls -d ~/.claude/plugins/cache/relay/relay/*/scripts/relay.sh | sort -V | tail -n1)"
    bash "$RELAY" enable
    ```
+Shell variables may not survive from one command to the next. If `$RELAY` comes up empty, resolve the path once and write it out in full, or use the path the `[relay]` digest printed.
+
 
 2. If `handoff/` doesn't exist, run `bash "$RELAY" init`, then follow the first-time setup in the `handoff` skill.
 3. Print the digest once so the user sees what agents will get: `bash "$RELAY" digest`.

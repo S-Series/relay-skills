@@ -10,6 +10,8 @@ Handoff files only grow. Agents read the digest, the end of the log and the task
 ```bash
 RELAY="$(ls -d ~/.claude/plugins/cache/relay/relay/*/scripts/relay.sh | sort -V | tail -n1)"
 ```
+Shell variables may not survive from one command to the next. If `$RELAY` comes up empty, resolve the path once and write it out in full, or use the path the `[relay]` digest printed.
+
 
 ## Rules
 

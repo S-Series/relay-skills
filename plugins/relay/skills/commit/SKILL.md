@@ -10,6 +10,8 @@ Turn your working-tree changes into clean, separate **local** commits. Keep the 
 ```bash
 RELAY="$(ls -d ~/.claude/plugins/cache/relay/relay/*/scripts/relay.sh | sort -V | tail -n1)"
 ```
+Shell variables may not survive from one command to the next. If `$RELAY` comes up empty, resolve the path once and write it out in full, or use the path the `[relay]` digest printed.
+
 
 ## Hard rules
 
