@@ -28,8 +28,8 @@ This is the **Claude Code** version.
 |---|---|
 | `handoff` | Keeps one file per task in `handoff/`, plus a shared work log. An agent claims a task and its files when it starts and releases them when it finishes. |
 | `commit` | Splits your changes into local commits, marks each with the agent that made it, and records the commits in the task file and work log. It never pushes. |
-| `handoff-compress` | Moves finished tasks and their log rows into `handoff/archive/`, which agents don't read. Nothing is deleted. |
-| `hook-enable` | Turns the hooks on: a short digest at session start, a check before edits, automatic release at session end. |
+| `handoff-compress` | Moves finished tasks and their log rows into `handoff/archive/`, which agents don't read, and clears out tasks left in review. Nothing is deleted. |
+| `hook-enable` | Turns the hooks on: a short digest at session start, a check before edits, and a record of what you edited. |
 | `hook-disable` | Turns them off. Nothing runs and nothing is read. |
 
 ## Before / after
@@ -148,24 +148,29 @@ Agents get in each other's way when two of them edit the same files, or when one
 
 To see who did what: `git log --grep='^Agent: codex' --oneline`, or read the `work-log.md` table.
 
-## Hooks (optional, Claude Code only)
+## Claims and hooks
 
-Turn them on with `/relay:hook-enable` and off with `/relay:hook-disable`. They are off until you do. While they are off, nothing runs and nothing is read.
+An agent is identified by its name and the folder it works in. Before real work it claims a task and the files or folders it will touch; when it stops, it releases them with one log row. One agent holds one task per folder. `claim` refuses a task or files that another agent holds, and a task file that says another agent is `in-progress`. Only the user can override that.
 
-While they are on:
+The hooks are optional and Claude Code only. Turn them on with `/relay:hook-enable` and off with `/relay:hook-disable`. Until you turn them on, they add nothing to the conversation.
 
-| When | What happens | Cost |
+| When | What happens | Added to the conversation |
 |---|---|---|
-| Session start | A short digest of open work is added: who holds which task, which files, and the newest log rows. | One block, about 300 to 700 characters. |
-| Before an edit | If another agent holds that file, you are asked to confirm. If you hold no task yet, you get a one-line reminder, once per session. | Nothing in the normal case. |
-| After an edit | The file is added to your task's list of touched files. | Nothing. |
-| Session end | Your claim is released. If you edited files and logged nothing, one automatic row is added to `work-log.md`. | Nothing. |
+| Session start | A digest: who holds which task and files, new log rows, and a warning when `handoff/` has grown expensive to read. | One short block. A new session also gets one line on how to claim and release. |
+| Before an edit | If another agent holds the file, you are asked to confirm. With nobody there to confirm (headless runs), the edit is refused. If you hold no task, one reminder per session. | Nothing in the normal case. |
+| After an edit | The file is recorded on your task, so `commit` knows what is yours. | Nothing. |
 
-Claims are stored in the repository's git folder (`.git/relay/`), so every worktree sees them and `git status` stays clean. A claim with no activity for six hours is shown as stale.
+Claims are stored in the repository's git folder (`.git/relay/`), so every worktree sees them and `git status` stays clean. A claim stays until it is released and is shown as stale after 24 hours without edits.
 
-**What it saves.** Measured on a real project's `handoff/` folder (58 files, 264,467 characters, 110 log rows): the digest is 327 characters with no open claims and 671 with three. Reading the whole folder is 264,467. The digest also tells the agent not to read `archive/`, so finished work costs nothing. Counts are characters; tokens depend on language.
+**What it saves.** Measured on a real project's `handoff/` folder (58 files, 264,467 characters, 110 log rows): the digest is 677 characters in a new session and 191 after a resume or compact, plus about 100 per task held by someone else. The digest does not tell agents to read `current-state.md` or the log; they open the one task file they work on. Counts are characters; tokens depend on the language.
 
-**What it costs.** Each hook starts a process. On Windows with Git Bash the edit hooks take about 100 ms each and the session-start digest about 1.2 s once. The digest is added to every new, resumed, cleared or compacted session, so on a small repository with one agent it can cost more than it saves. Turn the hooks off there.
+**What keeps it from growing.** The digest caps its lists. It warns the user when `current-state.md` passes 60 lines, the log passes 200 rows, more than 20 tasks have sat in `review` for 30 days, or your task file passes 150 lines. `handoff-compress` then moves finished work to `archive/`.
+
+**What it costs.** Each hook starts bash. On Windows with Git Bash that is about 150 ms per edit and about 1 s for the digest, once per session. With the hooks off it is about 150 ms per event and nothing is read. On a small repository with one agent the digest can cost more than it saves. Leave the hooks off there.
+
+**Limits.** The edit check asks; it does not lock files. Changes made by shell commands are not seen by the edit hooks; `release` and `commit` list them as unrecorded. Two sessions of the same agent in one folder count as one agent, so give each its own worktree. Codex and Gemini have no hooks: they are protected only when they claim with the same script.
+
+Tested on Windows (Git Bash) with a headless Claude Code session: the digest arrived, an edit to a held file was refused with the reason, and edits were recorded. The interactive confirmation prompt, macOS and Linux have not been tested.
 
 ## Use with other agents
 
