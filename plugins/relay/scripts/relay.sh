@@ -666,12 +666,26 @@ do_release() {
   # remember what was edited so the commit skill can still ask for it
   if [ "$mine" -eq 1 ]; then
     mkdir -p "$STATE/last"
-    { printf 'task=%s\n' "$slug"; for f in ${C_touched[@]+"${C_touched[@]}"}; do printf '%s\n' "$f"; done; } > "$STATE/last/$IDK"
+    { printf 'task=%s\n' "$slug"; my_files; } > "$STATE/last/$IDK"
   fi
   rm -f "$cf"
   printf 'released %s as %s\n' "$slug" "$status"
   [ "$mine" -eq 1 ] && report_untracked
   return 0
+}
+
+my_files() { # for the loaded claim: files it recorded, plus changes inside the files and folders it declared
+  local f p
+  {
+    for f in ${C_touched[@]+"${C_touched[@]}"}; do printf '%s\n' "$f"; done
+    while IFS= read -r f; do
+      [ -z "$f" ] && continue
+      case "$f" in handoff/*) continue ;; esac
+      for p in ${C_files[@]+"${C_files[@]}"}; do covers "$p" "$f" && { printf '%s\n' "$f"; break; }; done
+    done << EOF
+$(changed_files)
+EOF
+  } | awk '!seen[$0]++'
 }
 
 report_untracked() { # changes in the folder that no hook recorded as yours
@@ -718,7 +732,7 @@ cmd_mine() {
   now
   if find_mine; then
     read_claim "$MINE"; printf 'task: %s (held)\n' "$C_slug"
-    for f in ${C_touched[@]+"${C_touched[@]}"}; do list="$list$f"$'\n'; done
+    list=$(my_files)
   elif [ -f "$STATE/last/$IDK" ]; then
     printf 'task: %s (released)\n' "$(sed -n '1s/^task=//p' "$STATE/last/$IDK")"
     list=$(sed 1d "$STATE/last/$IDK")
