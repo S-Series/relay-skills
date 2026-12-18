@@ -1,63 +1,54 @@
 ---
 name: handoff-compress
-description: Shrink handoff files that have grown too long. Moves old history to archive files (nothing is deleted) and keeps task files and the work log short and current. Use when the user says compress, condense, shorten or clean up the handoff, or when a task file or work-log.md is long.
+description: Shrink the handoff folder. Moves finished tasks and their log rows into handoff/archive/, which agents never read, and shortens long task files. Nothing is deleted. Use when the user says compress, condense, shorten or clean up the handoff, or when work-log.md or a task file is long.
 ---
 
 # handoff-compress
 
-Handoff files only grow. Every session adds Done items and log rows, and after a few weeks the next agent has to read pages of history to find the three things that matter. This skill moves old history out of the way. Nothing is lost.
+Handoff files only grow. Agents read the digest, the end of the log and the task they work on, so old history costs tokens only if it sits in those files. This skill moves finished work into `handoff/archive/`. Agents are told not to read that folder, so it costs nothing there. Nothing is lost, and git history keeps every version.
+
+```bash
+RELAY="$(ls -d ~/.claude/plugins/cache/relay/relay/*/scripts/relay.sh | sort -V | tail -n1)"
+```
 
 ## Rules
 
-- Never delete history. Whatever leaves a live file goes into an archive file first, word for word.
-- Never edit a work-log row. Rows may only be moved, whole and unchanged, and only with the user's OK (see below).
-- Never drop an open item: unchecked Next steps, Blockers, things marked unverified. Keep them word for word.
+- Never delete history. What leaves a live file goes into `archive/` first, word for word.
+- Never edit a work-log row. Rows are only moved, whole and unchanged, by the script.
+- Never drop an open item: unchecked Next steps, Blockers, things marked unverified.
 - Check before you keep. If a line says "tests failing" or "branch not merged", confirm it against the repo before carrying it over. Fix or drop lines that are no longer true, and say so in the report.
 - Keep every commit hash and file path you move, so the archive stays searchable.
-- Don't add new facts. This is cleanup, not a rewrite of what happened.
-- Don't compress a task another agent holds as `in-progress`. Tell the user instead.
+- Don't add new facts. This is cleanup, not a rewrite.
+- Don't touch a task another agent holds (`bash "$RELAY" status`). Tell the user instead.
 - Don't change code, and don't commit. Suggest `/relay:commit` when you finish.
 
-## When to compress
+## Step 1: archive finished tasks (the script does the moving)
 
-Compress a task file past about 150 lines, `work-log.md` past about 200 rows, or when the user asks. If everything is short, say so and stop.
+1. Preview: `bash "$RELAY" archive --dry-run`. It lists tasks with `status: done` whose last log row is also `done`.
+2. Show the user the list and the row count. Moving rows out of `work-log.md` needs their OK.
+3. Apply: `bash "$RELAY" archive`. For each task it moves `handoff/<slug>.md` to `handoff/archive/<slug>.md` and its log rows, unchanged and in order, to `handoff/archive/work-log.md`. It leaves one link line at the end of `work-log.md`.
+4. Relative links in the moved files keep working because the files stay one folder down.
 
-## Task files
+## Step 2: shorten long task files (you do this, only for open tasks)
 
-1. Read the task file and check `git log --oneline -10` for the real state.
+Compress a task file past about 150 lines.
+
+1. Read the file and run `git log --oneline -10` for the real state.
 2. Keep live: front matter, goal, Next, Blockers, and two or three lines saying what exists now with the last commit hash.
-3. Move to `handoff/archive/<slug>.md` the finished Done items and resolved notes. Add them under a heading `## Archived YYYY-MM-DD (through <hash>)`. Never overwrite earlier blocks.
-4. In the live file, replace the moved Done items with the short summary and one line: `Earlier history: archive/<slug>.md`.
+3. Append the finished Done items and resolved notes to `handoff/archive/<slug>.md` under `## Archived YYYY-MM-DD (through <hash>)`. Never overwrite earlier blocks.
+4. In the live file, replace them with the short summary and one line: `Earlier history: archive/<slug>.md`.
 
-## work-log.md
+## Step 3: current-state.md
 
-The log is append-only, so be careful here. Ask the user before you touch it.
-
-1. Find tasks whose last row is `done` and older than about 30 days.
-2. Move all rows of those tasks, whole and unchanged, to `handoff/work-log-archive.md` (same folder, so the task links keep working). Keep the table header there, and keep the rows in their original order.
-3. Leave one line under the table in `work-log.md`: `Older rows for finished tasks: work-log-archive.md`.
-4. Leave rows of open tasks (`todo`, `in-progress`, `blocked`, `review`) where they are.
-
-## current-state.md
-
-If it lists tasks that are now `done`, drop them from the "In review" table. Keep the rules and the verification state, and fix any line that is no longer true.
+Drop tasks that are now `done` from any "In review" table. Keep the rules and the verification state, and fix any line that is no longer true.
 
 ## Report
 
-- Size before and after (lines) for each file
-- What moved to which archive file
+- Files and rows moved, and the size of the live files before and after (lines)
 - Lines you corrected or dropped because they were out of date
-- A suggestion to run `/relay:commit`. Archive files and live files go in the same `docs(handoff)` commit.
+- A reminder that agents don't read `handoff/archive/`
+- A suggestion to run `/relay:commit`. Live and archive files go in the same `docs(handoff)` commit.
 
 ## Example
 
-Before: `clear-lamp.md` has 212 lines: 14 Done items, three resolved gotchas.
-
-After (58 lines):
-
-```markdown
-## Done
-
-- Lamp storage and result screen are in and tested. Last commit: 81bab07.
-- Earlier history: archive/clear-lamp.md
-```
+A project has 58 files in `handoff/`, 110 log rows, and 7 tasks with `status: done`. After `archive`, those 7 task files and their 7 rows sit in `archive/`; 103 rows and 51 task files stay live. Only `done` tasks move. Tasks left in `review` stay, so mark them `done` once the user has checked them.
