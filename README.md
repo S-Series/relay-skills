@@ -3,7 +3,7 @@
 <p align="center"><b>Hand work between AI agents without losing track of who did what.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.0-6f42c1" alt="version 0.3.0">
+  <img src="https://img.shields.io/badge/version-0.4.0-6f42c1" alt="version 0.4.0">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/S-Series/relay-skills?color=orange" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/for-Gemini%20CLI-4285f4" alt="for Gemini CLI">
   <a href="https://github.com/S-Series/relay-skills/stargazers"><img src="https://img.shields.io/github/stars/S-Series/relay-skills?style=social" alt="Stars"></a>
@@ -26,9 +26,9 @@ This is the **Gemini CLI** version.
 
 | Skill | What it does |
 |---|---|
-| `handoff` | Keeps one file per task in `handoff/`, plus a shared work log. Sets up the folder if it doesn't exist. |
+| `handoff` | Keeps one file per task in `handoff/`, plus a shared work log. An agent claims a task and its files when it starts and releases them when it finishes. |
 | `commit` | Splits your changes into local commits, marks each with the agent that made it, and records the commits in the task file and work log. It never pushes. |
-| `handoff-compress` | Moves old history out of long handoff files into archive files. Nothing is deleted. |
+| `handoff-compress` | Moves finished tasks and their log rows into `handoff/archive/`, which agents don't read, and clears out tasks left in review. Nothing is deleted. |
 
 ## Before / after
 
@@ -143,6 +143,18 @@ Agents get in each other's way when two of them edit the same files, or when one
 4. **Commits carry a name.** The `commit` skill stages only the agent's own files and ends each commit message with `Agent: <name>`. Files that belong to someone else's task stay untouched, and the report names the owner.
 
 To see who did what: `git log --grep='^Agent: codex' --oneline`, or read the `work-log.md` table.
+
+## Claims
+
+An agent is identified by its name and the folder it works in. Before real work it claims a task and the files or folders it will touch; when it stops, it releases them with one log row. One agent holds one task per folder. The bookkeeping goes through one script, `relay.sh`, which ships inside the `handoff` skill.
+
+- `claim` refuses a task or files that another agent holds, and a task file that says another agent is `in-progress`. Only the user can override that.
+- `digest` prints who holds what in a few lines, so a new session does not read the folder. Measured on a real project's `handoff/` folder (58 files, 264,467 characters): 677 characters for a new session.
+- `check --file <path>` says whether another agent holds a file.
+- `release` adds the log row, clears the claim and lists changes nobody recorded.
+- Claims are stored in the repository's git folder (`.git/relay/`), so every worktree sees them and `git status` stays clean. A claim is shown as stale after 24 hours without activity.
+
+Gemini CLI has no hooks in this version, so nothing checks an edit by itself: the agent has to claim and check as the skills tell it to. The Claude Code version on `main` adds hooks that do this automatically. Both use the same claims, so agents see each other.
 
 ## Use with other agents
 

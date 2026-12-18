@@ -3,7 +3,7 @@
 <p align="center"><b>AI 에이전트끼리 누가 무엇을 했는지 놓치지 않고 작업을 넘깁니다.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.0-6f42c1" alt="version 0.3.0">
+  <img src="https://img.shields.io/badge/version-0.4.0-6f42c1" alt="version 0.4.0">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/S-Series/relay-skills?color=orange" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/for-Gemini%20CLI-4285f4" alt="for Gemini CLI">
   <a href="https://github.com/S-Series/relay-skills/stargazers"><img src="https://img.shields.io/github/stars/S-Series/relay-skills?style=social" alt="Stars"></a>
@@ -26,9 +26,9 @@ relay는 AI 에이전트가 둘 이상 일하는 저장소를 위한 작은 스�
 
 | 스킬 | 하는 일 |
 |---|---|
-| `handoff` | 작업마다 파일 하나를 `handoff/`에 두고, 공용 작업 기록을 함께 남깁니다. 폴더가 없으면 만들어 줍니다. |
+| `handoff` | 작업마다 파일 하나를 `handoff/`에 두고, 공용 작업 기록을 함께 남깁니다. 에이전트는 시작할 때 작업과 파일을 잡고, 끝나면 풉니다. |
 | `commit` | 변경을 로컬 커밋으로 나누고, 커밋마다 만든 에이전트를 표시하고, 커밋 내용을 작업 파일과 작업 기록에 남깁니다. push는 하지 않습니다. |
-| `handoff-compress` | 길어진 handoff 파일의 오래된 기록을 보관 파일로 옮깁니다. 지우는 내용은 없습니다. |
+| `handoff-compress` | 끝난 작업과 그 기록을 에이전트가 읽지 않는 `handoff/archive/`로 옮기고, review에 쌓인 작업을 정리합니다. 지우는 내용은 없습니다. |
 
 ## Before / after
 
@@ -143,6 +143,18 @@ handoff/
 4. **커밋에 이름이 남습니다.** `commit` 스킬은 에이전트 자신의 파일만 stage하고, 커밋 메시지 끝에 `Agent: <이름>`을 붙입니다. 다른 작업의 파일은 건드리지 않고, 리포트에 담당자를 적습니다.
 
 누가 무엇을 했는지는 `git log --grep='^Agent: codex' --oneline`이나 `work-log.md` 표로 확인합니다.
+
+## 점유
+
+에이전트는 이름과 작업 폴더로 구분됩니다. 실제 작업 전에 작업 하나와 손댈 파일·폴더를 점유하고, 멈출 때 기록 한 줄과 함께 풉니다. 한 폴더에서 에이전트 하나는 작업 하나만 잡습니다. 이 처리는 `handoff` 스킬 안에 들어 있는 스크립트 `relay.sh` 하나가 맡습니다.
+
+- `claim`은 다른 에이전트가 잡은 작업이나 파일, 작업 파일에 다른 에이전트가 `in-progress`로 적힌 작업을 거부합니다. 이를 넘길 수 있는 것은 사용자뿐입니다.
+- `digest`는 누가 무엇을 잡고 있는지 몇 줄로 보여 줍니다. 새 세션이 폴더를 읽지 않아도 됩니다. 실제 프로젝트의 `handoff/` 폴더(파일 58개, 264,467자)로 측정하면 새 세션 기준 677자입니다.
+- `check --file <경로>`는 그 파일을 다른 에이전트가 잡고 있는지 알려 줍니다.
+- `release`는 기록 행을 추가하고, 점유를 풀고, 아무도 기록하지 않은 변경을 보여 줍니다.
+- 점유 정보는 저장소의 git 폴더(`.git/relay/`)에 저장되므로 모든 worktree가 함께 보고 `git status`는 깨끗합니다. 24시간 동안 활동이 없는 점유는 오래된 것으로 표시됩니다.
+
+이 버전의 Gemini CLI에는 hook이 없어서 편집을 자동으로 검사하지 않습니다. 에이전트가 스킬의 지시대로 점유하고 확인해야 합니다. `main`의 Claude Code 버전은 이를 자동으로 하는 hook을 더합니다. 두 버전이 같은 점유 정보를 쓰므로 에이전트끼리 서로를 봅니다.
 
 ## 다른 에이전트와 함께 쓰기
 
